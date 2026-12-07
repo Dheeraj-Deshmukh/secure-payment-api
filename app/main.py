@@ -21,3 +21,8 @@ def payment():
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+    import hashlib
+
+def insecure_password(password):
+    return hashlib.md5(password.encode()).hexdigest()
