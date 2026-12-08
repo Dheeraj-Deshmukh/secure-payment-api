@@ -4,4 +4,4 @@ rules:
     message: Flask debug mode should not be enabled in production.
     languages:
       - python
-    severity: WARNING
+    severity: ERROR

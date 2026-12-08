@@ -42,9 +42,9 @@ jobs:
         run: |
           semgrep scan --config auto app/
 
-      - name: Run Semgrep Custom Rules
+      - name: Run Semgrep Security Gate
         run: |
-          semgrep scan --config semgrep-rules.yml app/
+          semgrep scan --config semgrep-rules.yml --error app/
 
   secret-scanning:
     name: Gitleaks Secret Scan
