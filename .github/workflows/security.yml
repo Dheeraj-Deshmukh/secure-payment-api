@@ -8,7 +8,8 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
+  issues: write
 
 jobs:
   security-checks:
