@@ -21,8 +21,11 @@ RUN useradd --create-home appuser \
     && chown -R appuser:appuser /app
 # BuildKit secret demonstration
 RUN --mount=type=secret,id=api_token \
-    test -s /run/secrets/api_token \
-    && echo "GitHub API secret accessed successfully"
+    if [ -s /run/secrets/api_token ]; then \
+        echo "SUCCESS: GitHub secret accessed"; \
+    else \
+        echo "FAILED: Secret not found"; exit 1; \
+    fi
 # Switch to non-root user
 USER appuser
 
