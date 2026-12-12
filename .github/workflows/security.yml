@@ -66,12 +66,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Get Docker Host IP
-        id: docker-host
-        run: |
-          HOST_IP=$(ip -4 addr show docker0 | awk '/inet / {print $2}' | cut -d/ -f1)
-          echo "ip=$HOST_IP" >> "$GITHUB_OUTPUT"
-          echo "Docker Host IP: $HOST_IP"
       
   dast-scan:
     name: OWASP ZAP DAST Scan
@@ -124,3 +118,48 @@ jobs:
             report_md.md
           if-no-files-found: warn
           retention-days: 7
+
+      
+  api-dast-scan:
+    name: OWASP ZAP API Security Scan
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Application Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Start Flask Application
+        run: |
+          nohup python app/main.py > flask.log 2>&1 &
+
+      - name: Wait for Application
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:5000/; then
+              echo "Application is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application failed to start"
+          cat flask.log
+          exit 1
+
+      - name: OWASP ZAP API Scan
+        uses: zaproxy/action-api-scan@v0.10.0
+        with:
+          target: 'openapi.yaml'
+          format: openapi
+          fail_action: false
+          allow_issue_writing: false
+          artifact_name: zap_api_scan

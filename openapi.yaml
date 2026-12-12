@@ -1,0 +1,40 @@
+
+openapi: 3.0.3
+
+info:
+  title: Secure Payment API
+  description: API specification for payment endpoint security testing
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:5000
+
+paths:
+  /payment:
+    post:
+      summary: Submit payment request
+      operationId: submitPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+              properties:
+                amount:
+                  type: number
+                  example: 500
+      responses:
+        '200':
+          description: Payment request received
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  amount:
+                    type: number
